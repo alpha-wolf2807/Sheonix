@@ -49,13 +49,15 @@ const SIGNUP_STEPS = [
 
 export default function AuthPage({ initialMode = 'login' }) {
   const [isFlipped, setIsFlipped] = useState(initialMode === 'signup');
-  const [rememberMe, setRememberMe] = useState(false);
   const navigate = useNavigate();
   const { login, roleHome } = useAuth();
 
   const goSignup = () => setIsFlipped(true);
   const goLogin = () => setIsFlipped(false);
-  const navigateHome = () => navigate('/');
+  const navigateHome = () => {
+    window.scrollTo(0, 0);
+    navigate('/');
+  };
 
   return (
     <div className="auth-page">
@@ -146,6 +148,56 @@ export default function AuthPage({ initialMode = 'login' }) {
           background:#160a09;
           color:#f3e8e7;
         }
+        input::-ms-reveal,
+        input::-ms-clear,
+        input::-webkit-contacts-auto-fill-button,
+        input::-webkit-credentials-auto-fill-button{
+          display:none !important;
+          visibility:hidden !important;
+          pointer-events:none !important;
+        }
+        .auth-page .input-box.password-box{
+          position:relative;
+        }
+        .auth-page .input-box.password-box input{
+          padding-right:48px !important;
+        }
+        .auth-page .input-box .password-toggle-btn{
+          position:absolute !important;
+          right:14px !important;
+          left:auto !important;
+          top:50% !important;
+          transform:translateY(-50%) !important;
+          background:transparent !important;
+          border:none !important;
+          border-radius:0 !important;
+          cursor:pointer !important;
+          padding:0 !important;
+          margin:0 !important;
+          width:24px !important;
+          height:24px !important;
+          display:flex !important;
+          align-items:center !important;
+          justify-content:center !important;
+          z-index:10 !important;
+          box-shadow:none !important;
+          outline:none !important;
+        }
+        .auth-page .input-box .password-toggle-btn i{
+          position:static !important;
+          left:auto !important;
+          top:auto !important;
+          transform:none !important;
+          color:#71717a !important;
+          font-size:15px !important;
+          transition:color 0.25s ease, transform 0.25s ease !important;
+        }
+        .auth-page .input-box .password-toggle-btn:hover i{
+          color:var(--glow-soft, #ff6b6b) !important;
+        }
+        .auth-page .input-box .password-toggle-btn:active i{
+          transform:scale(0.9) !important;
+        }
       `}</style>
 
       <button className="back-to-home" onClick={navigateHome} type="button">
@@ -155,7 +207,7 @@ export default function AuthPage({ initialMode = 'login' }) {
 
       <div className={`flip-scene ${isFlipped ? 'flipped' : ''}`} id="flipScene">
         <div className="flip-card">
-          <LoginFace rememberMe={rememberMe} setRememberMe={setRememberMe} goSignup={goSignup} login={login} roleHome={roleHome} navigate={navigate} />
+          <LoginFace goSignup={goSignup} login={login} roleHome={roleHome} navigate={navigate} />
           <SignupFace goLogin={goLogin} navigate={navigate} />
         </div>
       </div>
@@ -164,11 +216,12 @@ export default function AuthPage({ initialMode = 'login' }) {
 }
 
 /* ============================================================
-   LOGIN FACE — front of the flip card, unchanged design
+   LOGIN FACE — front of the flip card
 ============================================================ */
-function LoginFace({ rememberMe, setRememberMe, goSignup, login, roleHome, navigate }) {
+function LoginFace({ goSignup, login, roleHome, navigate }) {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -178,6 +231,7 @@ function LoginFace({ rememberMe, setRememberMe, goSignup, login, roleHome, navig
     setLoading(true);
     try {
       const data = await login(identifier, password);
+      window.scrollTo(0, 0);
       navigate(roleHome[data.role] || '/');
     } catch (err) {
       setError(err.message || 'Invalid username or password.');
@@ -208,28 +262,30 @@ function LoginFace({ rememberMe, setRememberMe, goSignup, login, roleHome, navig
           />
         </div>
 
-        <div className="input-box">
+        <div className="input-box password-box">
           <i className="fa-solid fa-lock"></i>
           <input
-            type="password"
+            type={showPassword ? 'text' : 'password'}
             placeholder="Password"
             autoComplete="off"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
+          {password.length > 0 && (
+            <button
+              type="button"
+              className="password-toggle-btn"
+              onClick={() => setShowPassword(!showPassword)}
+              title={showPassword ? 'Hide password' : 'Show password'}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+            >
+              <i className={`fa-solid ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+            </button>
+          )}
         </div>
 
-        <div className="forgot">
-          <div className="remember">
-            <div
-              className={`switch ${rememberMe ? 'on' : ''}`}
-              id="rememberSwitch"
-              onClick={() => setRememberMe(!rememberMe)}
-            ></div>
-            Remember me
-          </div>
-
+        <div className="forgot" style={{ justifyContent: 'flex-end' }}>
           <a href="#forgot" onClick={(e) => e.preventDefault()}>Forgot password?</a>
         </div>
 
@@ -255,6 +311,7 @@ function LoginFace({ rememberMe, setRememberMe, goSignup, login, roleHome, navig
 ============================================================ */
 function SignupFace({ goLogin, navigate }) {
   const [stepIndex, setStepIndex] = useState(0);
+  const [showPassword, setShowPassword] = useState(false);
   const [form, setForm] = useState({
     name: '', phone: '', email: '',
     password: '', age: '', region: 'urban',
@@ -311,6 +368,7 @@ function SignupFace({ goLogin, navigate }) {
         stage: form.stage
       }, { auth: false });
 
+      window.scrollTo(0, 0);
       navigate('/login');
     } catch (err) {
       setError(err.data?.message || err.message || 'Could not create your account.');
@@ -355,9 +413,26 @@ function SignupFace({ goLogin, navigate }) {
 
           {stepIndex === 1 && (
             <>
-              <div className="input-box">
+              <div className="input-box password-box">
                 <i className="fa-solid fa-lock"></i>
-                <input type="password" placeholder="Password" autoComplete="off" value={form.password} onChange={(e) => update('password', e.target.value)} />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Password"
+                  autoComplete="off"
+                  value={form.password}
+                  onChange={(e) => update('password', e.target.value)}
+                />
+                {form.password.length > 0 && (
+                  <button
+                    type="button"
+                    className="password-toggle-btn"
+                    onClick={() => setShowPassword(!showPassword)}
+                    title={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    <i className={`fa-solid ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                  </button>
+                )}
               </div>
               <div className="input-box">
                 <i className="fa-solid fa-cake-candles"></i>

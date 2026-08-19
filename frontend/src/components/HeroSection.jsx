@@ -9,7 +9,7 @@ const HeroSection =
       // Same adaptation as Navbar.jsx — real routing instead of hash+reload.
       // Markup/styling below is untouched.
       const goToAuth = (mode) => {
-        navigate(mode === 'signup' ? '/signup' : '/login');
+        window.location.href = mode === 'signup' ? '/signup' : '/login';
       };
 
       const {
@@ -129,8 +129,8 @@ const HeroSection =
 
                 {/* GET STARTED → SIGN UP */}
 
-                <a
-                  href="#/signup"
+                <button
+                  type="button"
                   className="btn-hero btn-hero-primary"
                   id="btnPrimary"
                   onClick={(e) => {
@@ -143,12 +143,12 @@ const HeroSection =
                     Get Started
                   </span>
 
-                </a>
+                </button>
 
                 {/* SIGN IN → LOGIN */}
 
-                <a
-                  href="#/login"
+                <button
+                  type="button"
                   className="btn-hero btn-hero-secondary"
                   id="btnSecondary"
                   onClick={(e) => {
@@ -161,7 +161,7 @@ const HeroSection =
                     Sign In
                   </span>
 
-                </a>
+                </button>
 
               </div>
 

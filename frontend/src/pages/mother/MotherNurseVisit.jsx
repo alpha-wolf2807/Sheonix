@@ -62,27 +62,43 @@ export default function MotherNurseVisit() {
       {banner && <div className={`p-banner ${banner.type === 'error' ? 'p-banner-error' : 'p-banner-success'}`}>{banner.text}</div>}
 
       <div className="portal-grid portal-grid--2">
-        <div className="p-card" style={{ borderColor: 'rgba(255,59,59,0.3)' }}>
-          <span className="p-card-label">Emergency</span>
-          <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}><AlertIcon /> SOS</h3>
-          <p>Instantly alerts your nurse and doctor, shares your location and latest vitals, and starts finding the best-suited hospital.</p>
-          <button className="p-btn p-btn-danger" style={{ marginTop: 16 }} onClick={triggerSOS} disabled={busy}>
-            {busy ? 'Sending…' : 'Send SOS'}
+        <div className="p-card" style={{ borderColor: 'rgba(255,59,59,0.3)', background: 'radial-gradient(ellipse at top left, rgba(255, 59, 59, 0.08), transparent 75%), rgba(255, 255, 255, 0.018)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div className="p-card-icon-badge p-card-icon-badge--danger">
+              <AlertIcon size={22} />
+            </div>
+            <span className="status-pill status-urgent" style={{ fontSize: 10 }}>Priority 1</span>
+          </div>
+          <span className="p-card-label">Emergency Protocol</span>
+          <h3>Emergency SOS Alert</h3>
+          <p>Instantly alerts your nurse and doctor, shares your GPS location and vitals, and initiates automatic hospital dispatch matching.</p>
+          <button className="p-btn p-btn-danger" style={{ marginTop: 20, width: '100%' }} onClick={triggerSOS} disabled={busy}>
+            <AlertIcon size={16} />
+            {busy ? 'Sending Emergency Alert…' : 'Send Emergency SOS'}
           </button>
         </div>
 
         <div className={`p-card ${!nurseActive ? 'disabled' : ''}`}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div className="p-card-icon-badge p-card-icon-badge--primary">
+              <NurseIcon size={22} />
+            </div>
+            <span className={`status-pill ${nurseActive ? 'status-stable' : 'status-pending'}`} style={{ fontSize: 10 }}>
+              <span className="dot" />{nurseActive ? 'Nurse Assigned' : 'Assignment Pending'}
+            </span>
+          </div>
           <span className="p-card-label">Nurse Visit</span>
-          <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}><NurseIcon /> Request a Home Visit</h3>
+          <h3>Request Home Visit</h3>
           {nurseActive ? (
             <>
-              <p>Your assigned nurse will be notified right away.</p>
-              <button className="p-btn p-btn-primary" style={{ marginTop: 16 }} onClick={requestNurseVisit} disabled={busy}>
-                {busy ? 'Requesting…' : 'Request Nurse Visit'}
+              <p>Schedule an in-person health checkup. Your assigned nurse will receive an immediate notification with your request.</p>
+              <button className="p-btn p-btn-primary" style={{ marginTop: 20, width: '100%' }} onClick={requestNurseVisit} disabled={busy}>
+                <NurseIcon size={16} />
+                {busy ? 'Requesting Visit…' : 'Request Nurse Visit'}
               </button>
             </>
           ) : (
-            <p>A nurse hasn't been assigned to you yet — your doctor will do this shortly. This button will activate automatically once assigned.</p>
+            <p>A nurse has not been assigned to your profile yet. Your care provider will assign a dedicated nurse shortly to enable home visits.</p>
           )}
         </div>
       </div>

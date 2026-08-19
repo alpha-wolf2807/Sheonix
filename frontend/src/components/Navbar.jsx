@@ -10,7 +10,15 @@ const Navbar = React.forwardRef(
     // /signup pages. Nothing about the markup, styling, or button text below
     // was touched.
     const goToAuth = (mode) => {
-      navigate(mode === 'signup' ? '/signup' : '/login');
+      window.location.href = mode === 'signup' ? '/signup' : '/login';
+    };
+
+    const scrollToSection = (e, id) => {
+      e.preventDefault();
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
     };
 
     return (
@@ -23,8 +31,13 @@ const Navbar = React.forwardRef(
         <div className="navbar-left">
 
           <a
-            href="#/"
+            href="/"
             className="logo"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo(0, 0);
+              navigate('/');
+            }}
           >
 
             <span className="logo-icon">
@@ -71,31 +84,31 @@ const Navbar = React.forwardRef(
           <ul className="nav-links">
 
             <li>
-              <a href="#platform">
+              <a href="#platform" onClick={(e) => scrollToSection(e, 'platform')}>
                 Platform
               </a>
             </li>
 
             <li>
-              <a href="#how-it-works">
+              <a href="#how-it-works" onClick={(e) => scrollToSection(e, 'how-it-works')}>
                 How It Works
               </a>
             </li>
 
             <li>
-              <a href="#for-mothers">
+              <a href="#for-mothers" onClick={(e) => scrollToSection(e, 'for-mothers')}>
                 For Mothers
               </a>
             </li>
 
             <li>
-              <a href="#for-care-teams">
+              <a href="#for-care-teams" onClick={(e) => scrollToSection(e, 'for-care-teams')}>
                 For Care Teams
               </a>
             </li>
 
             <li>
-              <a href="#impact">
+              <a href="#impact" onClick={(e) => scrollToSection(e, 'impact')}>
                 Impact
               </a>
             </li>
@@ -106,8 +119,8 @@ const Navbar = React.forwardRef(
 
         <div className="navbar-right">
 
-          <a
-            href="#/login"
+          <button
+            type="button"
             className="btn-nav btn-nav-login"
             onClick={(e) => {
               e.preventDefault();
@@ -115,10 +128,10 @@ const Navbar = React.forwardRef(
             }}
           >
             Log In
-          </a>
+          </button>
 
-          <a
-            href="#/signup"
+          <button
+            type="button"
             className="btn-nav btn-nav-start"
             onClick={(e) => {
               e.preventDefault();
@@ -126,7 +139,7 @@ const Navbar = React.forwardRef(
             }}
           >
             Get Started
-          </a>
+          </button>
 
         </div>
 

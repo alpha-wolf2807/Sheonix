@@ -142,11 +142,93 @@
 .portal-nav-icon{ width:18px; height:18px; flex-shrink:0; opacity:0.85; transition:opacity 0.25s ease; }
 .portal-nav a:hover .portal-nav-icon, .portal-nav a.active .portal-nav-icon{ opacity:1; }
 .portal-nav-footer{
-  border-top:1px solid rgba(255,255,255,0.06);
+  border-top:1px solid rgba(255,255,255,0.08);
   padding-top:16px;
+  margin-top:auto;
   display:flex;
   flex-direction:column;
-  gap:4px;
+  gap:12px;
+}
+.portal-user-card{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:10px 12px;
+  border-radius:14px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.06);
+  transition:background 0.25s ease, border-color 0.25s ease;
+}
+.portal-user-card:hover{
+  background:rgba(255,255,255,0.05);
+  border-color:rgba(255,107,107,0.2);
+}
+.portal-user-avatar{
+  width:36px;
+  height:36px;
+  border-radius:10px;
+  background:linear-gradient(135deg, var(--glow, #ff3b3b), var(--crimson-deep, #7c0d0d));
+  color:#ffffff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:15px;
+  font-weight:700;
+  box-shadow:0 4px 12px rgba(255,59,59,0.3);
+  flex-shrink:0;
+}
+.portal-user-info{
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.portal-user-name{
+  font-size:13.5px;
+  font-weight:600;
+  color:var(--ink, #f3e8e7);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.portal-user-role{
+  font-size:11px;
+  color:var(--ink-muted, rgba(243,232,231,0.6));
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.portal-logout-btn{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  width:100%;
+  padding:10px 16px;
+  border-radius:12px;
+  font-size:13.5px;
+  font-weight:600;
+  color:var(--glow-soft, #ff6b6b);
+  background:rgba(255,59,59,0.06);
+  border:1px solid rgba(255,59,59,0.2);
+  cursor:pointer;
+  transition:all 0.3s cubic-bezier(.22,1,.36,1);
+  outline:none;
+}
+.portal-logout-btn svg{
+  transition:transform 0.25s ease;
+}
+.portal-logout-btn:hover{
+  background:linear-gradient(135deg, var(--glow, #ff3b3b), var(--crimson-deep, #7c0d0d));
+  color:#ffffff;
+  border-color:transparent;
+  box-shadow:0 6px 20px rgba(255,59,59,0.4);
+  transform:translateY(-1px);
+}
+.portal-logout-btn:hover svg{
+  transform:translateX(3px);
+}
+.portal-logout-btn:active{
+  transform:translateY(0) scale(0.98);
 }
 
 /* ---------- Main content ---------- */
@@ -410,6 +492,51 @@
   background:rgba(255,255,255,0.05);
   border:1px solid rgba(255,255,255,0.08);
   color:var(--ink-muted);
+}
+
+/* ---------- Card Icon Badges & SVG Safety ---------- */
+.p-card-icon-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  flex-shrink: 0;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.p-card-icon-badge--danger {
+  background: linear-gradient(135deg, rgba(255, 59, 59, 0.2), rgba(140, 28, 28, 0.35));
+  border: 1px solid rgba(255, 59, 59, 0.35);
+  color: var(--glow, #ff3b3b);
+  box-shadow: 0 4px 14px rgba(255, 59, 59, 0.2);
+}
+.p-card-icon-badge--primary {
+  background: linear-gradient(135deg, rgba(140, 28, 28, 0.28), rgba(70, 10, 10, 0.35));
+  border: 1px solid rgba(255, 107, 107, 0.25);
+  color: var(--glow-soft, #ff6b6b);
+  box-shadow: 0 4px 14px rgba(140, 28, 28, 0.2);
+}
+.p-card-icon-badge--info {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: var(--ink, #f3e8e7);
+}
+
+/* Icon badge SVGs are small; RiskGauge SVG uses explicit width/height so no global cap needed */
+.p-card-icon-badge svg {
+  width: 22px !important;
+  height: 22px !important;
+  max-width: 22px;
+  max-height: 22px;
+}
+/* RiskGauge wrapper must never be capped by external rules */
+.risk-gauge-root svg {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
 }
 
 /* ---------- Focus-visible accessibility ring, on-brand ---------- */

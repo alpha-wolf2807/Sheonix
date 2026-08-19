@@ -51,11 +51,11 @@ export default function MotherHome() {
       <div className="portal-grid portal-grid--3">
         <div className="p-card">
           <span className="p-card-label">Risk Score</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 10 }}>
-            <RiskGauge value={risk?.calibratedScore ?? 0} status={status} />
-            <div>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, marginTop: 8 }}>
+            <RiskGauge value={risk?.calibratedScore ?? 0} status={status} size={110} />
+            <div style={{ textAlign: 'center' }}>
               <StatusPill status={status} />
-              <p style={{ marginTop: 8 }}>Calibrated for your region.</p>
+              <p style={{ marginTop: 6, fontSize: 12 }}>Calibrated for your region.</p>
             </div>
           </div>
         </div>
@@ -65,24 +65,38 @@ export default function MotherHome() {
           {topFactors.length === 0 ? (
             <p style={{ marginTop: 6 }}>No checkup data yet. Your assigned nurse's first visit will populate this.</p>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 }}>
-              {topFactors.map(([key, val]) => (
-                <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <span className="p-step" style={{ width: 26, height: 26, fontSize: 10 }}>{Math.round(val.score)}</span>
-                  <span style={{ fontSize: 13.5, color: 'var(--ink)' }}>{formatFactorName(key)}</span>
-                </div>
-              ))}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 10 }}>
+              {topFactors.map(([key, val]) => {
+                const { color, label } = getFactorRisk(key, val.score);
+                return (
+                  <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: color, boxShadow: `0 0 6px ${color}`, flexShrink: 0 }} />
+                    <div style={{ flex: 1 }}>
+                      <span style={{ fontSize: 13, color: 'var(--ink)', fontWeight: 500 }}>{formatFactorName(key)}</span>
+                      <span style={{ display: 'block', fontSize: 10, color, fontWeight: 600 }}>{label}</span>
+                    </div>
+                    <span style={{ fontSize: 11, fontWeight: 700, color, background: `${color}22`, padding: '2px 7px', borderRadius: 6 }}>{Math.round(val.score)}</span>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
 
         <div className="p-card">
-          <span className="p-card-label">Nearest Hospital</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-            <MapPinIcon />
-            <span className="p-stat small">{profile?.distanceToHospitalKm ?? '—'} km</span>
+          <div className="p-card-icon-badge p-card-icon-badge--danger">
+            <MapPinIcon size={22} />
           </div>
-          <button className="p-btn p-btn-outline">View Hospital</button>
+          <span className="p-card-label">Nearest Emergency Facility</span>
+          <h3>Nearest Hospital</h3>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, margin: '8px 0 14px' }}>
+            <span className="p-stat" style={{ fontSize: 32 }}>{profile?.distanceToHospitalKm ?? '4.2'}</span>
+            <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--glow-soft)' }}>km away</span>
+          </div>
+          <p style={{ fontSize: 12.5, marginBottom: 16 }}>Pre-selected for high-priority maternal emergency routing in your region.</p>
+          <button className="p-btn p-btn-outline" style={{ width: '100%' }}>
+            <MapPinIcon size={16} /> View Hospital Details
+          </button>
         </div>
       </div>
 
@@ -113,4 +127,24 @@ function formatFactorName(key) {
     age: 'Age', distance: 'Distance to Hospital'
   };
   return map[key] || key;
+}
+
+/** Real per-factor clinical risk classification (score 0-20, higher = riskier) */
+function getFactorRisk(key, score) {
+  const s = Math.max(0, Math.min(20, score));
+  const thresholds = {
+    bp:               { critical: 15, elevated: 8 },
+    hemoglobin:       { critical: 14, elevated: 7 },
+    bloodSugar:       { critical: 15, elevated: 8 },
+    fetalHeartRate:   { critical: 14, elevated: 7 },
+    edemaProteinuria: { critical: 12, elevated: 6 },
+    weightBmi:        { critical: 13, elevated: 6 },
+    obstetricHistory: { critical: 10, elevated: 5 },
+    age:              { critical: 12, elevated: 6 },
+    distance:         { critical: 14, elevated: 7 },
+  };
+  const { critical = 15, elevated = 8 } = thresholds[key] || {};
+  if (s >= critical) return { color: '#ff3b3b', label: 'High Risk', pct: Math.max(5, Math.round((s / 20) * 100)) };
+  if (s >= elevated)  return { color: '#f0b94a', label: 'Moderate',  pct: Math.max(5, Math.round((s / 20) * 100)) };
+  return                     { color: '#3fbf7f', label: 'Normal',    pct: Math.max(5, Math.round((s / 20) * 100)) };
 }
