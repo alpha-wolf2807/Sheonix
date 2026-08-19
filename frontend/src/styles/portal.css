@@ -1,0 +1,423 @@
+/* ============================================================
+   PORTAL SHELL — Sheonix Reborn
+   Extends the exact Crimson Glow tokens from App.css (:root) and
+   echoes the neumorphic depth language established on the auth
+   page (soft dual-shadow surfaces, sheen sweeps, ambient glow)
+   across every authenticated screen in the product.
+   ============================================================ */
+:root{
+  --status-stable:#3fbf7f;
+  --status-attention:#f0b94a;
+}
+
+@keyframes fadeInUp{
+  from{ opacity:0; transform:translateY(14px); }
+  to{ opacity:1; transform:translateY(0); }
+}
+@keyframes softPulse{
+  0%,100%{ opacity:1; }
+  50%{ opacity:0.55; }
+}
+@keyframes urgentGlow{
+  0%,100%{ box-shadow:0 0 0 rgba(255,59,59,0); }
+  50%{ box-shadow:0 0 12px rgba(255,59,59,0.55); }
+}
+@keyframes brandSpin{
+  to{ transform:rotate(360deg); }
+}
+@keyframes shimmerSweep{
+  from{ background-position:-200% 0; }
+  to{ background-position:200% 0; }
+}
+
+.portal-shell{
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 15% 0%, rgba(140,28,28,0.12) 0%, transparent 55%),
+    radial-gradient(ellipse at 100% 100%, rgba(255,59,59,0.05) 0%, transparent 45%),
+    var(--bg);
+  color:var(--ink);
+  display:flex;
+  position:relative;
+}
+.portal-shell::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:
+    linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size:80px 80px;
+  mask-image:radial-gradient(ellipse at 30% 0%, black 0%, transparent 70%);
+  z-index:0;
+}
+
+/* ---------- Sidebar ---------- */
+.portal-sidebar{
+  width:264px;
+  flex-shrink:0;
+  background:linear-gradient(180deg, rgba(22,10,9,0.6), rgba(9,5,6,0.4));
+  backdrop-filter:blur(14px);
+  border-right:1px solid rgba(255,255,255,0.06);
+  padding:28px 18px;
+  display:flex;
+  flex-direction:column;
+  gap:26px;
+  position:sticky;
+  top:0;
+  height:100vh;
+  z-index:1;
+}
+.portal-brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:19px;
+  font-weight:700;
+  letter-spacing:0.08em;
+  color:var(--ink);
+  text-decoration:none;
+  padding:2px 10px 0;
+  transition:transform 0.3s ease, filter 0.3s ease;
+}
+.portal-brand:hover{ transform:translateX(1px); filter:brightness(1.15); }
+.portal-brand img{ width:24px; height:24px; filter:drop-shadow(0 0 6px rgba(255,59,59,0.35)); }
+.portal-role-badge{
+  font-size:10.5px;
+  letter-spacing:0.16em;
+  text-transform:uppercase;
+  color:var(--glow-soft);
+  padding:0 10px;
+  margin-top:-18px;
+  opacity:0.85;
+}
+
+.portal-nav{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  flex:1;
+}
+.portal-nav a, .portal-nav button{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:11px 14px;
+  border-radius:12px;
+  font-size:13.8px;
+  font-weight:500;
+  color:var(--ink-muted);
+  text-decoration:none;
+  transition:color 0.25s ease, background 0.25s ease, transform 0.25s ease, padding-left 0.25s ease;
+  background:transparent;
+  border:none;
+  text-align:left;
+  cursor:pointer;
+  width:100%;
+  overflow:hidden;
+}
+.portal-nav a::before, .portal-nav button::before{
+  content:'';
+  position:absolute;
+  left:0; top:0; bottom:0;
+  width:3px;
+  background:linear-gradient(180deg, var(--glow), var(--crimson));
+  transform:scaleY(0);
+  transition:transform 0.3s cubic-bezier(.22,1,.36,1);
+  border-radius:0 3px 3px 0;
+}
+.portal-nav a:hover, .portal-nav button:hover{
+  color:var(--ink);
+  background:rgba(255,255,255,0.035);
+  padding-left:18px;
+}
+.portal-nav a.active{
+  color:var(--ink);
+  background:linear-gradient(135deg, rgba(140,28,28,0.32), rgba(90,15,15,0.14));
+  box-shadow:inset 0 0 0 1px rgba(255,107,107,0.14);
+}
+.portal-nav a.active::before{ transform:scaleY(1); }
+.portal-nav-icon{ width:18px; height:18px; flex-shrink:0; opacity:0.85; transition:opacity 0.25s ease; }
+.portal-nav a:hover .portal-nav-icon, .portal-nav a.active .portal-nav-icon{ opacity:1; }
+.portal-nav-footer{
+  border-top:1px solid rgba(255,255,255,0.06);
+  padding-top:16px;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+
+/* ---------- Main content ---------- */
+.portal-main{
+  flex:1;
+  min-width:0;
+  padding:36px 44px 80px;
+  position:relative;
+  z-index:1;
+  animation:fadeInUp 0.5s cubic-bezier(.22,1,.36,1);
+}
+.portal-topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:32px;
+  flex-wrap:wrap;
+  gap:16px;
+}
+.portal-topbar h1{
+  font-size:clamp(22px,2.6vw,30px);
+  font-weight:700;
+  color:var(--ink);
+  letter-spacing:0.01em;
+}
+.portal-topbar p{
+  color:var(--ink-muted);
+  font-size:14px;
+  margin-top:4px;
+}
+
+.portal-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+  gap:22px;
+}
+.portal-grid--2{ grid-template-columns:repeat(2, 1fr); }
+.portal-grid--3{ grid-template-columns:repeat(3, 1fr); }
+
+/* ---------- Cards — neumorphic dual-shadow, matches auth page depth ---------- */
+.p-card{
+  background:
+    radial-gradient(circle at 30% 0%, rgba(255,255,255,0.03), transparent 50%),
+    rgba(255,255,255,0.018);
+  border:1px solid rgba(255,255,255,0.07);
+  border-radius:18px;
+  padding:26px 24px;
+  transition:transform 0.4s cubic-bezier(.22,1,.36,1), box-shadow 0.4s cubic-bezier(.22,1,.36,1), border-color 0.4s ease;
+  position:relative;
+  animation:fadeInUp 0.5s cubic-bezier(.22,1,.36,1) backwards;
+}
+.p-card:hover{
+  transform:translateY(-3px);
+  border-color:rgba(255,107,107,0.22);
+  box-shadow:0 16px 40px -18px rgba(140,28,28,0.5), 0 0 0 1px rgba(255,107,107,0.08);
+}
+.p-card.disabled{ opacity:0.5; pointer-events:none; }
+.p-card-label{
+  font-size:10.5px;
+  font-weight:700;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--glow-soft);
+  margin-bottom:10px;
+  display:block;
+}
+.p-card h3{ font-size:17px; font-weight:600; color:var(--ink); margin-bottom:6px; }
+.p-card p{ font-size:13.5px; color:var(--ink-muted); line-height:1.55; }
+
+.p-stat{
+  font-size:40px;
+  font-weight:800;
+  line-height:1;
+  background:linear-gradient(135deg, var(--ink), var(--glow-soft));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.p-stat.small{ font-size:24px; }
+
+/* ---------- Status pills ---------- */
+.status-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 12px;
+  border-radius:100px;
+  font-size:11.5px;
+  font-weight:600;
+  letter-spacing:0.02em;
+  transition:transform 0.25s ease;
+}
+.status-pill .dot{ width:7px; height:7px; border-radius:50%; }
+.status-stable{ background:rgba(63,191,127,0.12); color:#3fbf7f; }
+.status-stable .dot{ background:#3fbf7f; }
+.status-attention{ background:rgba(240,185,74,0.12); color:#f0b94a; }
+.status-attention .dot{ background:#f0b94a; }
+.status-urgent{ background:rgba(255,59,59,0.14); color:var(--glow); animation:urgentGlow 1.8s ease-in-out infinite; }
+.status-urgent .dot{ background:var(--glow); box-shadow:0 0 8px var(--glow); }
+.status-pending{ background:rgba(245,236,235,0.06); color:var(--ink-dim); }
+.status-pending .dot{ background:var(--ink-dim); }
+
+/* ---------- Buttons — reuses the exact sheen-sweep technique from the login button ---------- */
+.p-btn{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:11px 22px;
+  border-radius:100px;
+  font-size:13.5px;
+  font-weight:600;
+  cursor:pointer;
+  border:none;
+  transition:transform 0.3s cubic-bezier(.22,1,.36,1), box-shadow 0.35s ease, background 0.35s ease, color 0.35s ease;
+  text-decoration:none;
+  overflow:hidden;
+}
+.p-btn::before{
+  content:'';
+  position:absolute;
+  top:0; left:-60%;
+  width:40%; height:100%;
+  background:linear-gradient(115deg, transparent, rgba(255,255,255,0.16), transparent);
+  transform:skewX(-20deg);
+  transition:left 0.6s ease;
+}
+.p-btn:hover::before{ left:130%; }
+.p-btn-primary{
+  background:var(--button-primary-bg);
+  color:var(--button-primary-text);
+  box-shadow:-4px -4px 10px rgba(255,255,255,0.02), 4px 4px 10px rgba(0,0,0,0.4);
+}
+.p-btn-primary:hover{
+  transform:translateY(-2px);
+  background:linear-gradient(155deg, #b21414, #7c0d0d);
+  color:#fff0ef;
+  box-shadow:0 10px 24px rgba(120,10,10,0.4), 0 0 18px rgba(140,28,28,0.14);
+}
+.p-btn-primary:active{ transform:translateY(0) scale(0.97); }
+.p-btn-outline{
+  background:transparent;
+  color:var(--ink);
+  border:1.5px solid var(--button-secondary-border);
+}
+.p-btn-outline:hover{ border-color:var(--glow-soft); background:rgba(255,107,107,0.06); color:var(--glow-soft); }
+.p-btn-danger{
+  background:linear-gradient(135deg, var(--glow), var(--crimson-deep));
+  color:#fff;
+  box-shadow:0 6px 18px rgba(255,59,59,0.25);
+}
+.p-btn-danger:hover{ box-shadow:0 10px 28px rgba(255,59,59,0.45); transform:translateY(-2px); }
+.p-btn:disabled{ opacity:0.4; cursor:not-allowed; transform:none !important; }
+.p-btn-sm{ padding:7px 16px; font-size:12px; }
+
+/* ---------- Forms — neumorphic inset inputs, matches auth page ---------- */
+.p-field{ display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
+.p-field label{ font-size:12px; color:var(--ink-muted); letter-spacing:0.02em; }
+.p-field input, .p-field select, .p-field textarea{
+  background:linear-gradient(145deg, rgba(255,255,255,0.026), rgba(255,255,255,0.008));
+  border:none;
+  border-radius:10px;
+  padding:11px 14px;
+  color:var(--ink);
+  font-size:14px;
+  font-family:inherit;
+  outline:none;
+  box-shadow:inset -4px -4px 8px rgba(255,255,255,0.018), inset 4px 4px 8px rgba(0,0,0,0.3);
+  transition:box-shadow 0.35s ease, transform 0.35s ease;
+}
+.p-field input:focus, .p-field select:focus, .p-field textarea:focus{
+  transform:translateY(-1px);
+  box-shadow:inset 2px 2px 5px rgba(120,10,10,0.3), inset -2px -2px 5px rgba(212,55,55,0.16), 0 0 14px rgba(140,28,28,0.12);
+}
+.p-field-row{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+
+/* ---------- Step badges ---------- */
+.p-step{
+  width:34px; height:34px; border-radius:50%;
+  background:linear-gradient(135deg, var(--crimson), var(--crimson-deep));
+  border:1.5px solid rgba(255,107,107,0.3);
+  box-shadow:0 4px 12px rgba(140,28,28,0.35);
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:700; color:var(--ink);
+  flex-shrink:0;
+  transition:transform 0.3s ease, box-shadow 0.3s ease;
+}
+.p-step.done{ background:linear-gradient(135deg, #3fbf7f, #2a8f5c); border-color:rgba(63,191,127,0.4); box-shadow:0 4px 12px rgba(63,191,127,0.3); }
+
+/* ---------- Empty / loading states ---------- */
+.p-empty{
+  text-align:center;
+  padding:60px 20px;
+  color:var(--ink-dim);
+  font-size:14px;
+  animation:fadeInUp 0.4s ease;
+}
+.p-loading{
+  display:flex; align-items:center; gap:12px;
+  color:var(--ink-muted); font-size:13.5px; padding:20px 0;
+}
+.p-spin{
+  width:16px; height:16px; border-radius:50%;
+  background:linear-gradient(135deg, var(--glow), var(--crimson));
+  animation:brandSpin 0.9s linear infinite;
+  position:relative;
+}
+.p-spin::before{
+  content:'';
+  position:absolute; inset:3px;
+  border-radius:50%;
+  background:var(--bg);
+}
+
+/* ---------- Toast / banner ---------- */
+.p-banner{
+  padding:12px 18px;
+  border-radius:12px;
+  font-size:13.5px;
+  margin-bottom:20px;
+  border:1px solid rgba(255,255,255,0.1);
+  background:rgba(255,255,255,0.03);
+  color:var(--ink-muted);
+  animation:fadeInUp 0.35s ease;
+}
+.p-banner-error{ border-color:rgba(255,59,59,0.3); background:rgba(255,59,59,0.06); color:var(--glow-soft); }
+.p-banner-success{ border-color:rgba(63,191,127,0.3); background:rgba(63,191,127,0.06); color:#3fbf7f; }
+
+/* ---------- Responsive ---------- */
+@media (max-width:900px){
+  .portal-shell{ flex-direction:column; }
+  .portal-sidebar{
+    width:100%; height:auto; position:relative;
+    flex-direction:row; overflow-x:auto; padding:16px;
+  }
+  .portal-nav{ flex-direction:row; }
+  .portal-nav-footer{ display:none; }
+  .portal-main{ padding:24px 20px 60px; }
+  .portal-grid--2, .portal-grid--3{ grid-template-columns:1fr; }
+  .p-field-row{ grid-template-columns:1fr; }
+}
+
+/* ---------- Staggered grid entrance ---------- */
+.portal-grid .p-card:nth-child(1){ animation-delay:0.02s; }
+.portal-grid .p-card:nth-child(2){ animation-delay:0.08s; }
+.portal-grid .p-card:nth-child(3){ animation-delay:0.14s; }
+.portal-grid .p-card:nth-child(4){ animation-delay:0.20s; }
+.portal-grid .p-card:nth-child(5){ animation-delay:0.26s; }
+.portal-grid .p-card:nth-child(6){ animation-delay:0.32s; }
+
+/* ---------- Role badge glass chip (used on role/mother list cards) ---------- */
+.p-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 10px;
+  border-radius:100px;
+  font-size:11px;
+  font-weight:600;
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.08);
+  color:var(--ink-muted);
+}
+
+/* ---------- Focus-visible accessibility ring, on-brand ---------- */
+.portal-shell a:focus-visible,
+.portal-shell button:focus-visible,
+.portal-shell input:focus-visible,
+.portal-shell select:focus-visible{
+  outline:2px solid var(--glow-soft);
+  outline-offset:2px;
+  border-radius:8px;
+}
